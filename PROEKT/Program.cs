@@ -3,48 +3,74 @@
     internal class Program
     {
         static void Main()
-        {
-            string[] questions = { "Сколько будет 2 плюс 2, умноженное на 2?", "Бревно нужно распилить на 10 частей. Сколько надо сделать распилов?", "На двух руках 10 пальцев. Сколько пальцев на 5 руках?", "Укол делают каждые полчаса. Сколько нужно минут для трех уколов?", "5 свечей горело, 2 потухли. Сколько свечей осталось?" };
-            int[] Answers = { 6, 9, 25, 60, 2 };
-            for (int i = 0; i < 100; i++)
+        {    
+            List <string> questions = [ "Сколько будет 2 плюс 2, умноженное на 2?", "Бревно нужно распилить на 10 частей. Сколько надо сделать распилов?", "На двух руках 10 пальцев. Сколько пальцев на 5 руках?", "Укол делают каждые полчаса. Сколько нужно минут для трех уколов?", "5 свечей горело, 2 потухли. Сколько свечей осталось?" ];
+            List<int> Answers = [ 6, 9, 25, 60, 2 ];
+            while (true)
             {
-                int random = new Random().Next(0, questions.Length);
-                int random1 = new Random().Next(0, questions.Length);
-                string random2 = questions[random];
-                questions[random] = questions[random1];
-                questions[random1] = random2;
 
-                int random3 = Answers[random];
-                Answers[random] = Answers[random1];
-                Answers[random1] = random3;
-            }
-
-            Console.Write("Введите имя ");
-            string name = Console.ReadLine();
-            
-            int correctAnswersCount = 0;
-            for (int i = 0; i < questions.Length; i++)
-            {
-                Console.WriteLine(questions[i]);
-                int userResponse = Proverka();
-                if (userResponse == Answers[i])
+                for (int i = 0; i < 100; i++)
                 {
-                    correctAnswersCount++;
+                    int random = new Random().Next(0, questions.Count);
+                    int random1 = new Random().Next(0, questions.Count);
+                    string random2 = questions[random];
+                    questions[random] = questions[random1];
+                    questions[random1] = random2;
+
+                    int random3 = Answers[random];
+                    Answers[random] = Answers[random1];
+                    Answers[random1] = random3;
+                }
+
+                Console.Write("Введите имя ");
+                string name = Console.ReadLine();
+
+                int correctAnswersCount = 0;
+                for (int i = 0; i < questions.Count; i++)
+                {
+                    Console.WriteLine(questions[i]);
+                    int userResponse = Proverka();
+                    if (userResponse == Answers[i])
+                    {
+                        correctAnswersCount++;
+                    }
+                }
+
+                string text = "";
+                switch (correctAnswersCount)
+                {
+                    case 0: text = "Идиот."; break;
+                    case 1: text = "Кретин."; break;
+                    case 2: text = "Дурак."; break;
+                    case 3: text = "Нормальный."; break;
+                    case 4: text = "Талант!"; break;
+                    case 5: text = "Гений!"; break;
+                }
+
+                Console.WriteLine($"{name} Вы {text}");
+
+                Console.Write("Хотите добавить вопрос? (да/нет) ");
+                string OR1 = Console.ReadLine();
+                if (OR1 == "да")
+                {
+                    questions = Vopros(questions);
+                    Answers = Otvet(Answers);
+                }
+                Console.Write("Хотите удалить вопрос? (да/нет) ");
+                string OR2 = Console.ReadLine();
+                if (OR2 == "да")
+                {
+                    Delete(questions, Answers);
+                }
+
+
+                Console.Write("Хотите продолжить? (да/нет) ");
+                string OR = Console.ReadLine();
+                if (OR == "нет")
+                {
+                    break;
                 }
             }
-
-            string text = "";
-            switch (correctAnswersCount)
-            {
-                case 0: text = "Идиот."; break;
-                case 1: text = "Кретин."; break;
-                case 2: text = "Дурак."; break;
-                case 3: text = "Нормальный."; break;
-                case 4: text = "Талант!"; break;
-                case 5: text = "Гений!"; break;
-            }
-
-            Console.WriteLine($"{name} Вы {text}");
         }
         static int Proverka()
         {
@@ -58,6 +84,33 @@
                 }
                 Console.Write("это не число, введите число ");
             }
+        }
+        static List<string> Vopros(List<string> voprosiki)
+        {
+            Console.Write("Введите вопрос ");
+            string voprosik = Console.ReadLine();
+            voprosiki.Add(voprosik);
+            return voprosiki;
+        }
+        static List<int> Otvet(List<int> otvetiki)
+        {
+            Console.Write("Введите вопрос ");
+            int otvetik = int.Parse(Console.ReadLine());
+            otvetiki.Add(otvetik);
+            return otvetiki;
+        }
+        static (List<string>, List<int>) Delete(List<string> del, List<int> del2)
+        {
+            for (int i = 0; i < del.Count; i++)
+            {
+                Console.WriteLine(i + 1 + " " + del[i]);
+            }
+            Console.Write("Введите номер вопроса который хотите удалить ");
+            int del1 = int.Parse(Console.ReadLine());
+            del.RemoveAt(del1 - 1);
+            del2.RemoveAt(del1 - 1);
+            return (del, del2);
+
         }
     }
 }
