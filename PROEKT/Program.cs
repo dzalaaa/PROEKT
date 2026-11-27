@@ -35,17 +35,8 @@
                         correctAnswersCount++;
                     }
                 }
-
-                string text = "";
-                switch (correctAnswersCount)
-                {
-                    case 0: text = "Идиот."; break;
-                    case 1: text = "Кретин."; break;
-                    case 2: text = "Дурак."; break;
-                    case 3: text = "Нормальный."; break;
-                    case 4: text = "Талант!"; break;
-                    case 5: text = "Гений!"; break;
-                }
+                string text = Diagnoz(correctAnswersCount, questions.Count);
+                
 
                 Console.WriteLine($"{name} Вы {text}");
 
@@ -70,7 +61,36 @@
                 {
                     break;
                 }
+                
             }
+        }
+        static string Diagnoz(int correctAnswersCount, int questionsCount )
+        {
+            string text = "";
+            double procent = (double)correctAnswersCount / questionsCount * 100;
+
+            if (procent == 0)
+            {
+                return "идиот";
+            }
+            if (procent <= 20)
+            {
+                return "Кретин.";
+            }
+            if (procent <= 40)
+            {
+                return "Дурак.";
+            }
+            if (procent <= 60)
+            {
+                return "Нормальный.";
+            }
+            if (procent <= 80)
+            {
+                return "Талант!";
+            }
+            return "Гений!";
+            
         }
         static int Proverka()
         {
