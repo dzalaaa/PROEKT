@@ -29,6 +29,7 @@
                 for (int i = 0; i < questions.Count; i++)
                 {
                     Console.WriteLine(questions[i]);
+                    Console.Write("Введите число ");
                     int userResponse = Proverka();
                     if (userResponse == Answers[i])
                     {
@@ -47,7 +48,7 @@
                     questions = Vopros(questions);
                     Answers = Otvet(Answers);
                 }
-                Console.Write("Хотите удалить вопрос? (да/нет) ");
+                    Console.Write("Хотите удалить вопрос? (да/нет) ");
                 string OR2 = Console.ReadLine();
                 if (OR2 == "да")
                 {
@@ -96,7 +97,6 @@
         {
             while (true)
             {
-                Console.Write("введите число ");
                 string otv = Console.ReadLine();
                 if(int.TryParse(otv,out int number))
                 {
@@ -114,23 +114,40 @@
         }
         static List<int> Otvet(List<int> otvetiki)
         {
-            Console.Write("Введите вопрос ");
-            int otvetik = int.Parse(Console.ReadLine());
+            Console.Write("Введите ответ ");
+            int otvetik = Proverka();
             otvetiki.Add(otvetik);
             return otvetiki;
         }
-        static (List<string>, List<int>) Delete(List<string> del, List<int> del2)
+        static void Delete(List<string> del, List<int> del2)
         {
             for (int i = 0; i < del.Count; i++)
             {
                 Console.WriteLine(i + 1 + " " + del[i]);
             }
             Console.Write("Введите номер вопроса который хотите удалить ");
-            int del1 = int.Parse(Console.ReadLine());
+            int del1 = Proverka2(del);
             del.RemoveAt(del1 - 1);
             del2.RemoveAt(del1 - 1);
-            return (del, del2);
-
+        }
+        static int Proverka2(List<string> questions)
+        {
+            while (true)
+            {
+                string otv = Console.ReadLine();
+                if (int.TryParse(otv, out int number))
+                {
+                    if (number>0 && number<=questions.Count)
+                    {
+                        return number;
+                    }
+                    Console.Write("Вы вышли из диапазона, введите число из диапазона ");
+                }
+                else
+                {
+                    Console.Write("это не число, введите число ");
+                }
+            }
         }
     }
 }
