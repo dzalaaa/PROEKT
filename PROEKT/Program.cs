@@ -2,22 +2,32 @@
 {
     private static void Main(string[] args)
     {
-        List<string> questions = ["Сколько будет 2 плюс 2, умноженное на 2?", "Бревно нужно распилить на 10 частей. Сколько надо сделать распилов?", "На двух руках 10 пальцев. Сколько пальцев на 5 руках?", "Укол делают каждые полчаса. Сколько нужно минут для трех уколов?", "5 свечей горело, 2 потухли. Сколько свечей осталось?"];
-        List<int> Answers = [6, 9, 25, 60, 2];
+        if (File.Exists("questions.txt") == false)
+        {
+            List<string> startQuestions =
+            [
+                "Укол делается раз в 30 минут, сколько времени надо на 3 укола?60",
+                    "На 2 руках 10 пальцев, сколько пальцев на 5 руках?25",
+                    "Горело 5 свечей, 2 потухли, сколько осталось?2",
+                    "2 + 2 * 2?6",
+                    "Сколько распилов нужно сделать, чтобы распилить бревно на 10 частей?9"
+            ];
+            foreach (string question in startQuestions)
+            {
+                File.AppendAllText("questions.txt", question + "\n");
+            }
+        }
         while (true)
         {
+            List<string> questions = File.ReadAllLines("questions.txt").Where(line => !string.IsNullOrWhiteSpace(line)).ToList();
 
             for (int i = 0; i < 100; i++)
             {
-                int random = new Random().Next(0, questions.Count);
-                int random1 = new Random().Next(0, questions.Count);
-                string random2 = questions[random];
-                questions[random] = questions[random1];
-                questions[random1] = random2;
-
-                int random3 = Answers[random];
-                Answers[random] = Answers[random1];
-                Answers[random1] = random3;
+                int firstQuestion = new Random().Next(questions.Count);
+                int secondQuestion = new Random().Next(questions.Count);
+                string question = questions[firstQuestion];
+                questions[firstQuestion] = questions[secondQuestion];
+                questions[secondQuestion] = question;
             }
 
             Console.Write("Введите имя ");
@@ -26,10 +36,12 @@
             int correctAnswersCount = 0;
             for (int i = 0; i < questions.Count; i++)
             {
-                Console.WriteLine(questions[i]);
+                string question = questions[i].Split('?')[0] + "?";
+                int answer = Convert.ToInt32(questions[i].Split('?')[1]);
+                Console.WriteLine(question);
                 Console.Write("Введите число ");
                 int userResponse = Proverka();
-                if (userResponse == Answers[i])
+                if (userResponse == answer)
                 {
                     correctAnswersCount++;
                 }
@@ -41,28 +53,28 @@
             File.AppendAllText("results.txt", name + " " + correctAnswersCount + " " + text + "\n");
 
             Console.Write("Хотите добавить вопрос? (да/нет) ");
-            string OR1 = Console.ReadLine();
-            if (OR1 == "да")
+            string input1 = ReadYesNo();
+            if (input1 == "да")
             {
-                questions = Vopros(questions);
-                Answers = Otvet(Answers);
+                AddQuestion();
             }
+
             Console.Write("Хотите удалить вопрос? (да/нет) ");
-            string OR2 = Console.ReadLine();
-            if (OR2 == "да")
+            string input2 = ReadYesNo();
+            if (input2 == "да")
             {
-                Delete(questions, Answers);
+                Delete(questions);
             }
 
             Console.WriteLine("Хотите увидеть результаты? (да/нет) ");
-            string result = Console.ReadLine();
+            string result = ReadYesNo();
             if (result == "да")
             {
                 GetResults();
             }
 
             Console.Write("Хотите продолжить? (да/нет) ");
-            string OR = Console.ReadLine();
+            string OR = ReadYesNo();
             if (OR == "нет")
             {
                 break;
@@ -110,30 +122,34 @@
             Console.Write("это не число, введите число ");
         }
     }
-    static List<string> Vopros(List<string> questions)
+    static void AddQuestion()
     {
-        Console.Write("Введите вопрос ");
+        Console.WriteLine("Введите вопрос ");
         string question = Console.ReadLine();
-        questions.Add(question);
-        return questions;
-    }
-    static List<int> Otvet(List<int> answers)
-    {
-        Console.Write("Введите ответ ");
+        Console.WriteLine("Введите ответ ");
         int answer = Proverka();
-        answers.Add(answer);
-        return answers;
+        File.AppendAllText("questions.txt", question + answer + "\n");
     }
-    static void Delete(List<string> questions, List<int> answers)
+    static void Delete(List<string> questions)
     {
         for (int i = 0; i < questions.Count; i++)
         {
             Console.WriteLine(i + 1 + " " + questions[i]);
         }
-        Console.Write("Введите номер вопроса который хотите удалить ");
-        int del1 = Proverka2(questions);
-        questions.RemoveAt(del1 - 1);
-        answers.RemoveAt(del1 - 1);
+        if (questions.Count > 1)
+        {
+            Console.Write("Введите номер вопроса который хотите удалить ");
+            int del1 = Proverka2(questions);
+            questions.RemoveAt(del1);
+            File.WriteAllLines("questions.txt", questions);
+            return;
+        }
+        else
+        {
+            Console.Write("В тесте должен остаться хотя бы один вопрос!");
+            Console.WriteLine();
+            return;
+        }
     }
     static int Proverka2(List<string> questions)
     {
@@ -152,6 +168,22 @@
             {
                 Console.Write("это не число, введите число ");
             }
+        }
+    }
+    static string ReadYesNo()
+    {
+        while (true)
+        {
+            string input = Console.ReadLine().Trim();
+            if (input == "да" || input == "ДА" || input == "Да" || input == "дА")
+            {
+                return "да";
+            }
+            if (input == "нет" || input == "Нет" || input == "НЕТ" || input == "нЕт" || input == "неТ" || input == "НЕт" || input == "нЕТ" || input == "НеТ")
+            {
+                return "нет";
+            }
+            Console.Write("Введите да или нет! ");
         }
     }
     static void GetResults()
