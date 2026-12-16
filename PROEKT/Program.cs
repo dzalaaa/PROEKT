@@ -56,7 +56,7 @@
             string input1 = ReadYesNo();
             if (input1 == "да")
             {
-                AddQuestion();
+                questions = AddQuestion();
             }
 
             Console.Write("Хотите удалить вопрос? (да/нет) ");
@@ -122,13 +122,15 @@
             Console.Write("это не число, введите число ");
         }
     }
-    static void AddQuestion()
+    static List<string> AddQuestion()
     {
         Console.WriteLine("Введите вопрос ");
         string question = Console.ReadLine();
         Console.WriteLine("Введите ответ ");
         int answer = Proverka();
-        File.AppendAllText("questions.txt", question + answer + "\n");
+        File.AppendAllText("questions.txt", question + "?" + answer + "\n");
+        List<string> questions = File.ReadAllLines("questions.txt").Where(line => !string.IsNullOrWhiteSpace(line)).ToList();
+        return questions;
     }
     static void Delete(List<string> questions)
     {
@@ -140,7 +142,7 @@
         {
             Console.Write("Введите номер вопроса который хотите удалить ");
             int del1 = Proverka2(questions);
-            questions.RemoveAt(del1);
+            questions.RemoveAt(del1 - 1);
             File.WriteAllLines("questions.txt", questions);
             return;
         }
